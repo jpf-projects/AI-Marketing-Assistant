@@ -26,7 +26,9 @@ function boot(search = "") {
     querySelector() { return null; },
     querySelectorAll() { return []; }
   };
-  const clip = { muted:false, play() { playCalls++; return Promise.resolve(); } };
+  const mediaEvents = {};
+  const playback = { paused:true, label:"", classList:{toggle(name,value){playback.paused=value;}}, setAttribute(name,value){if(name==="aria-label") playback.label=value;} };
+  const clip = { muted:false, paused:true, addEventListener(name,fn){mediaEvents[name]=fn;}, play() { playCalls++; this.paused=false; mediaEvents.play?.(); return Promise.resolve(); }, pause(){this.paused=true;mediaEvents.pause?.();} };
   const context = vm.createContext({
     window: { location: { search }, scrollTo() {}, addEventListener(event,fn){if(event==="pageshow") pageShow=fn;} },
     document: {
@@ -36,6 +38,7 @@ function boot(search = "") {
         if (id === "app") return app;
         if (id === "checkout-preconnect") return preconnect;
         if (id === "checkout" && app.innerHTML.includes('id="checkout"')) return link;
+        if (id === "demo-playback" && app.innerHTML.includes('id="demo-playback"')) return playback;
         if (id === "question-demo" && app.innerHTML.includes('id="question-demo"')) return clip;
         return null;
       }
@@ -47,7 +50,7 @@ function boot(search = "") {
   vm.runInContext(appCode, context);
   const button = dataset => handler({ target: { closest(selector) { return selector==="button" ? { dataset, querySelector() {return null;} } : null; } } });
   return {
-    app, clip, link, getPreconnect:()=>preconnect, clickCheckout:()=>handler({button:0,target:{closest(selector){return selector==="a#checkout"?link:null;}}}), restorePage:()=>pageShow(), getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
+    app, clip, playback, toggleDemo:()=>button({action:"toggle-demo"}), link, getPreconnect:()=>preconnect, clickCheckout:()=>handler({button:0,target:{closest(selector){return selector==="a#checkout"?link:null;}}}), restorePage:()=>pageShow(), getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
     start: () => button({action:"start"}),
     choose: choice => button({choice:String(choice)}),
     result: () => button({action:"result"}),
@@ -67,7 +70,8 @@ for (const [index, key] of ["solo", "begin", "agency"].entries()) {
     assert.match(quiz.app.innerHTML, /Pergunta 5 de 5/);
     assert.doesNotMatch(quiz.app.innerHTML, /<video/);
     quiz.choose(2);
-    assert.match(quiz.app.innerHTML, /autoplay loop muted playsinline controls/);
+    assert.match(quiz.app.innerHTML, /autoplay loop muted playsinline/);
+    assert.doesNotMatch(quiz.app.innerHTML, /<video[^>]*\bcontrols\b/);
     assert.equal(quiz.clip.muted, true);
     assert.equal(quiz.getPlayCalls(), 1);
     quiz.result();
@@ -138,4 +142,17 @@ test("passar o cursor não imita uma resposta selecionada", () => {
   const css=fs.readFileSync(path.join(publicDir,"css","styles.css"),"utf8");
   assert.doesNotMatch(css,/\.choice:hover/);
   assert.match(css,/\.choice\[aria-pressed="true"\]/);
+});
+
+test("vídeo sem barra nativa: toque pausa e retoma", () => {
+  const quiz=boot(); quiz.start(); for(let i=0;i<5;i++)quiz.choose(0);
+  assert.match(quiz.app.innerHTML,/data-action="toggle-demo"/);
+  assert.equal(quiz.clip.paused,false);
+  assert.equal(quiz.playback.label,"Pausar vídeo de referência");
+  quiz.toggleDemo();
+  assert.equal(quiz.clip.paused,true);
+  assert.equal(quiz.playback.paused,true);
+  quiz.toggleDemo();
+  assert.equal(quiz.clip.paused,false);
+  assert.equal(quiz.playback.paused,false);
 });

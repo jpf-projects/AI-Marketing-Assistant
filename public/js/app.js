@@ -127,10 +127,13 @@
         <h1 tabindex="-1">Você faz o pedido.<br>O assistente ajuda a executar.</h1>
         <p class="lead">Configure seu ChatGPT para ajudar a operar o Gerenciador de Anúncios, com sua autorização.</p>
         <div class="demo-card">
-          <video id="question-demo" autoplay loop muted playsinline controls preload="metadata" poster="${config.assets.poster}" aria-label="Vídeo de referência de agentes de IA operando o Gerenciador de Anúncios">
+          <button type="button" class="demo-playback is-paused" id="demo-playback" data-action="toggle-demo" aria-label="Reproduzir vídeo de referência">
+          <video id="question-demo" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="${config.assets.poster}" aria-label="Vídeo de referência de agentes de IA operando o Gerenciador de Anúncios">
             <source src="${config.assets.demo}" type="video/mp4">
             Seu navegador não suporta vídeo.
           </video>
+          <span class="demo-play-icon" aria-hidden="true">${icon("play")}</span>
+          </button>
           <div class="demo-caption"><span class="live-dot"></span> <span>Referência: outros agentes</span><span style="white-space:nowrap">· 14 s</span></div>
         </div>
         <button class="primary" data-action="result">Ver minha recomendação ${icon("arrow")}</button>
@@ -172,7 +175,15 @@
     const clip = document.getElementById("question-demo");
     if (clip) {
       clip.muted = true;
-      clip.play().catch(()=>{}); // Os controles continuam disponíveis.
+      const playback = document.getElementById("demo-playback");
+      const sync = () => {
+        playback.classList.toggle("is-paused", clip.paused);
+        playback.setAttribute("aria-label", clip.paused ? "Reproduzir vídeo de referência" : "Pausar vídeo de referência");
+      };
+      clip.addEventListener("play", sync);
+      clip.addEventListener("pause", sync);
+      sync();
+      clip.play().then(sync).catch(sync); // Se o autoplay falhar, o toque inicia o vídeo.
     }
     state.locked = false;
   }
@@ -211,6 +222,14 @@
     }
     switch(button.dataset.action) {
       case "start": state.step=1; state.answers={}; break;
+      case "toggle-demo": {
+        const clip = document.getElementById("question-demo");
+        if (clip) {
+          if (clip.paused) clip.play().catch(()=>{});
+          else clip.pause();
+        }
+        return;
+      }
       case "result": state.step=RESULT; break;
       case "back": state.step=Math.max(0,state.step-1); break;
       case "restart": state.step=0;state.answers={};break;
