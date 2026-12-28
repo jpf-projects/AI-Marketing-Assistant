@@ -104,3 +104,13 @@ test("localhost registra fila de teste sem carregar Meta nem Google",()=>{
  assert.equal(b.scripts.length,0);
  assert.ok(b.pixelEntries().some(a=>a[2]==="checkout_click"));
 });
+test("banner inicial oferece só recusar e aceitar; preferências mantêm escolha granular",()=>{
+ const b=boot("","ai-marketing-assistant-eight-drab.vercel.app");
+ assert.equal(b.elements["analytics-consent"].hidden,false);
+ assert.equal(b.elements["analytics-accept"].hidden,true);
+ b.elements["analytics-preferences"].click();
+ assert.equal(b.elements["analytics-accept"].hidden,false);
+ b.elements["analytics-accept"].click();
+ assert.equal(b.values.ama_marketing_consent_v1,"denied");
+ assert.equal(b.elements["analytics-accept"].hidden,true);
+});

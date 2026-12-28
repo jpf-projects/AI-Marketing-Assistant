@@ -7,6 +7,7 @@
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const banner = document.getElementById("analytics-consent");
   const preferences = document.getElementById("analytics-preferences");
+  const analyticsOnly = document.getElementById("analytics-accept");
   let choice = "", marketingChoice = "", initialized = false, pageSent = false;
   try { choice = localStorage.getItem(key) || ""; marketingChoice = localStorage.getItem(marketingKey) || ""; } catch {}
   // A recusa antiga continua sendo respeitada. Um aceite apenas de análise nunca autoriza Meta.
@@ -63,6 +64,7 @@
       window["ga-disable-" + id] = true;
     }
     banner.hidden = true;
+    analyticsOnly.hidden = true;
     preferences.hidden = false;
   }
   window.QuizAnalytics = Object.freeze({
@@ -82,10 +84,14 @@
   });
   if (choice === "granted") initialize();
   if (marketingChoice === "granted") window.QuizMeta?.setConsent(true);
-  if (["granted","denied"].includes(choice) && ["granted","denied"].includes(marketingChoice)) preferences.hidden = false;
-  else banner.hidden = false;
-  document.getElementById("analytics-accept").addEventListener("click",()=>setChoice("granted","denied"));
+  preferences.hidden = false;
+  if (!(["granted","denied"].includes(choice) && ["granted","denied"].includes(marketingChoice))) banner.hidden = false;
+  analyticsOnly.addEventListener("click",()=>setChoice("granted","denied"));
   document.getElementById("marketing-accept").addEventListener("click",()=>setChoice("granted","granted"));
   document.getElementById("analytics-reject").addEventListener("click",()=>setChoice("denied","denied"));
-  preferences.addEventListener("click",()=>{banner.hidden = !banner.hidden;});
+  preferences.addEventListener("click",()=>{
+    const show = banner.hidden || analyticsOnly.hidden;
+    analyticsOnly.hidden = !show;
+    banner.hidden = !show;
+  });
 })();
