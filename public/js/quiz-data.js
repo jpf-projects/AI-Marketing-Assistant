@@ -203,7 +203,7 @@ window.QUIZ_CONFIG = Object.freeze({
     "name": "AI Marketing Assistant",
     "price": "R$ 29,90",
     "description": "Configure seu ChatGPT com conhecimento de marketing e orientação prática.",
-    "disclosure": "Requer ChatGPT compatível com o Dot e computador com Chrome. Assinatura e verba de anúncios à parte. Você aprova as ações.",
+    "disclosure": "Requer ChatGPT compatível com o Dot e Chrome no computador. Assinatura e verba de anúncios à parte.",
     "covers": [
       {
         "src": "assets/Capa_Manual_do_Comprador.png",

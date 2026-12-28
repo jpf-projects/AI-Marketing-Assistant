@@ -62,14 +62,12 @@ for (const [index, key] of ["solo", "begin", "agency"].entries()) {
     quiz.result();
     assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].title));
     assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].introByRoutine[0]));
-    assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].pain[1].toLocaleLowerCase("pt-BR")));
-    assert.ok(quiz.app.innerHTML.includes(quiz.config.nextSteps[1]));
-    assert.ok(quiz.app.innerHTML.includes(quiz.config.support[2]));
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.nextSteps[1].toLocaleLowerCase("pt-BR")));
     assert.match(quiz.app.innerHTML, /R\$ 29,90/);
     assert.ok(quiz.app.innerHTML.includes("quiz_" + key));
     assert.match(quiz.app.innerHTML, /utm_source=meta/);
     assert.doesNotMatch(quiz.app.innerHTML, /<video/);
-    assert.ok(quiz.app.innerHTML.indexOf('id="checkout"') < quiz.app.innerHTML.indexOf("O que você vai receber"));
+    assert.doesNotMatch(quiz.app.innerHTML, /O que você vai receber|Capa_Manual/);
     quiz.back(); assert.match(quiz.app.innerHTML, /question-demo/);
     quiz.back(); assert.match(quiz.app.innerHTML, /Pergunta 5 de 5/);
     quiz.choose(1); quiz.result(); quiz.restart();

@@ -87,48 +87,84 @@ p {font-size:15px;line-height:1.48}
 .demo-caption {display:flex;align-items:center;gap:6px;padding:9px 10px;color:#dcf5e8;background:#0e3b2e;font-size:11px;font-weight:600}
 .live-dot {width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px #5ebe9720}
 
-/* 5. Resultado: recomendação e CTA antes dos materiais */
-.result-top {padding:18px 16px 14px}
-.result-badge {display:inline-flex;align-items:center;gap:5px;color:#226344;background:#e2f4e9;border:1px solid #c9e9d6;font-size:11.5px;font-weight:750;border-radius:100px;padding:5px 9px;margin-bottom:13px}
+/* 5. Resultado: três blocos independentes, com respiro e oferta em destaque. */
+.screen.result {
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  padding:20px 8px 12px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  overflow:visible;
+}
+.result-top {padding:0 8px}
+.result-badge {display:inline-flex;align-items:center;gap:6px;color:#226344;background:#e2f4e9;border:1px solid #c9e9d6;font-size:12px;font-weight:750;border-radius:100px;padding:7px 11px;margin-bottom:16px}
 .result-badge svg {width:15px;height:15px}
-.result-top .kicker {font-size:10.5px;margin-bottom:5px}
-.result-top h1 {font-size:clamp(25px,6.7vw,32px)}
-.result-top .lead {font-size:14px;margin-top:8px}
-.result-focus {display:flex;align-items:center;gap:10px;margin-top:13px;background:#f2f6ee;border:1px solid #dde8d9;border-radius:12px;padding:10px}
-.result-focus small {font-size:10.5px;font-weight:750;color:var(--forest);text-transform:uppercase;letter-spacing:.04em;display:block}
-.result-focus strong {display:block;font-size:15px;line-height:1.28;margin-top:2px}
-.result-focus p {font-size:12px;color:var(--muted);margin-top:3px}
-.offer {margin:0 12px;padding:15px;color:#f2fbf6;border-radius:16px;background:linear-gradient(145deg,#174d38,#071d16);overflow:hidden}
-.offer .kicker {color:#a8e6cb;margin-bottom:6px}
-.offer h2 {font-size:20px;max-width:34ch}
-.offer-sub {font-size:12.5px;color:#d2e6db;margin-top:6px;line-height:1.4}
-.purchase-price {display:flex;gap:12px;align-items:center;margin:12px 0}
-.purchase-price strong {font-size:34px;letter-spacing:-1.7px;line-height:1;white-space:nowrap}
-.purchase-price span {font-size:11.5px;color:#d0e7da;line-height:1.35}
-.purchase-cta {background:#c3f2d9;color:#09291c;box-shadow:none;font-size:14px;min-height:49px}
+.result-top h1 {font-size:clamp(27px,7.3vw,35px);line-height:1.12;max-width:22ch}
+.result-top .lead {font-size:15px;margin-top:12px;max-width:44ch}
+.recommendation {font-size:15px;color:var(--muted);margin-top:15px;line-height:1.42}
+.recommendation strong {color:var(--forest)}
+.offer {margin:0;padding:clamp(16px,5vw,24px);color:#f2fbf6;border-radius:20px;background:linear-gradient(145deg,#174d38,#071d16);box-shadow:0 12px 24px #071d1617;overflow:hidden}
+.offer .kicker {color:#a8e6cb;margin-bottom:9px;letter-spacing:.09em}
+.offer h2 {font-size:clamp(22px,5.9vw,26px);max-width:32ch;line-height:1.18}
+.offer-sub {font-size:14px;color:#d2e6db;margin-top:9px;line-height:1.45}
+.purchase-price {display:flex;gap:14px;align-items:center;margin:20px 0 17px}
+.purchase-price strong {font-size:clamp(36px,10vw,43px);letter-spacing:-1.8px;line-height:1;white-space:nowrap}
+.purchase-price span {font-size:12px;color:#d0e7da;line-height:1.35}
+.purchase-cta {background:#c3f2d9;color:#09291c;box-shadow:none;font-size:16px;min-height:55px}
 .purchase-cta:hover {background:#a4e5c3}
-.disclosure {color:#c4d9cc;font-size:11.5px;line-height:1.4;margin-top:10px}
-.deliverables {padding:23px 16px 7px}
-.deliverables h2 {margin-bottom:13px}
-.deliverable-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.deliverable {display:flex;gap:8px;align-items:center;min-height:81px;background:#f5f6f1;border:1px solid #e3e8de;border-radius:11px;padding:8px}
-.deliverable img {display:block;width:38px;aspect-ratio:2/3;object-fit:contain;border-radius:4px;flex:none}
-.deliverable strong,.tutorial-line strong {font-size:11.5px;line-height:1.25;display:block}
-.deliverable small,.tutorial-line small {font-size:10.5px;line-height:1.3;color:var(--muted);display:block;margin-top:3px}
-.tutorial-line {display:flex;align-items:center;gap:9px;padding:10px;border-radius:12px;background:#f0f6f0;margin-top:9px}
-.tutorial-line strong {font-size:13px}
-.tutorial-line small {font-size:12px}
-.result-foot {margin:4px 16px 13px}
+.result-bottom {padding:0 8px}
+.disclosure {color:var(--muted);font-size:12px;line-height:1.45;margin:0}
+.result-foot {margin:10px 0 0;border-top:1px solid var(--border);padding-top:5px}
+
+/* A área final ocupa o espaço útil, sem concentrar tudo no centro.
+   Em telas menores, o conteúdo continua fluindo normalmente. */
+@media(max-width:700px) {
+  #app[data-stage="result"] {display:flex;flex:1;flex-direction:column;margin:0 auto}
+  #app[data-stage="result"] .result {flex:1;justify-content:space-between;gap:clamp(16px,3dvh,28px);padding:clamp(14px,3.8dvh,32px) 4px 0}
+}
+@media(max-width:700px) and (max-height:690px) {
+  #app[data-stage="result"] .result {gap:15px;padding-top:10px}
+  .result-badge {margin-bottom:10px}
+  .result-top h1 {font-size:clamp(25px,7vw,30px)}
+  .result-top .lead {margin-top:8px;font-size:14px}
+  .recommendation {margin-top:9px;font-size:14px}
+  .offer {padding:16px}
+  .offer h2 {font-size:21px}
+  .offer-sub {font-size:13px;margin-top:6px}
+  .purchase-price {margin:12px 0}
+  .purchase-cta {min-height:50px;font-size:15px}
+  .result-foot {margin-top:6px}
+}
+/* Centralização vertical no mobile: adapta-se à barra dinâmica do navegador.
+   Etapas que excedem a área útil crescem naturalmente, com rolagem normal. */
+@media(max-width:700px) {
+  body {
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  .site-header {flex:none}
+  .page {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    margin:0 auto;
+    padding-top:12px;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+  }
+  #app {width:100%;margin:auto}
+}
 @media(max-width:360px) {
   .page {padding-left:9px;padding-right:9px}
   .logo {width:113px}
   .tag{font-size:10px}
-  .hero-copy,.question-body,.proof-copy,.result-top,.deliverables{padding-left:13px;padding-right:13px}
+  .hero-copy,.question-body,.proof-copy{padding-left:13px;padding-right:13px}
   .choice {gap:8px;padding:10px;min-height:63px}
   .choice-label{font-size:14px}
   .icon-tile{width:36px;height:36px}
-  .deliverable{gap:6px;padding:6px}
-  .deliverable img{width:32px}
 }
 @media(min-width:701px) {
   .page {max-width:940px;padding:28px 24px 40px}
@@ -141,18 +177,15 @@ p {font-size:15px;line-height:1.48}
   .hero-copy{padding:32px;display:flex;flex-direction:column;justify-content:center}
   .hero-copy h1 {font-size:39px;letter-spacing:-1.5px}
   .hero-chip {bottom:17px;left:17px;font-size:12px}
-  .question-body,.proof-copy,.result-top,.deliverables{padding-left:26px;padding-right:26px}
+  .question-body,.proof-copy{padding-left:26px;padding-right:26px}
   .progress {padding:21px 26px 0}
   .question-body{padding-top:30px}
   .choice{min-height:72px;padding:12px 15px}
   .choice-label{font-size:16px}
   .choice small{font-size:13px}
-  .offer {margin:0 20px;padding:21px}
+  .offer {margin:0;padding:26px}
   .result-top h1{font-size:34px}
-  .deliverable img{width:48px}
-  .deliverable strong{font-size:14px}
-  .deliverable small{font-size:12px}
-  .result-foot{margin:4px 26px 13px}
+  .result-foot{margin:10px 0 0}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}

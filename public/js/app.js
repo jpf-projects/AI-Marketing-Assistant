@@ -121,37 +121,28 @@
   }
   function renderResult() {
     const key = state.answers[1], profile = config.profiles[key], offer = config.offer;
-    const pain = profile.pain[state.answers[2]];
     const goal = config.nextSteps[state.answers[4]];
-    const support = config.support[state.answers[5]];
-    const covers = offer.covers.map(cover=>`<div class="deliverable"><img src="${cover.src}" alt="" loading="lazy"><div><strong>${escape(cover.alt)}</strong><small>${escape(cover.detail)}</small></div></div>`).join("");
     return `<section class="screen result">
       <div class="result-top">
         <div class="result-badge">${icon("check")} Diagnóstico concluído</div>
-
         <h1 tabindex="-1">${escape(profile.title)}</h1>
         <p class="lead">${escape(profile.introByRoutine[state.answers[3]])}</p>
-        <div class="result-focus">
-          ${iconTile("target")}<div><small>Seu objetivo</small><strong>${escape(goal)}</strong><p>Com apoio na ${escape(support)}.</p></div>
-        </div>
+        <p class="recommendation"><strong>Seu próximo passo:</strong> ${escape(goal.toLocaleLowerCase("pt-BR"))}.</p>
       </div>
       <section class="offer">
         <p class="kicker">${escape(offer.name)}</p>
-        <h2>Configure seu ChatGPT para anunciar.</h2>
-        <p class="offer-sub">Seu foco inicial: ${escape(pain.toLocaleLowerCase("pt-BR"))}.</p>
-        <div class="purchase-price"><strong>${escape(offer.price)}</strong><span>Pagamento único<br>Acesso ao método</span></div>
-        <a class="primary purchase-cta" id="checkout" href="${escape(checkoutUrl())}">Quero acessar por ${escape(offer.price)} ${icon("arrow")}</a>
+        <h2>Seu assistente de marketing com IA.</h2>
+        <p class="offer-sub">Método e tutoriais para configurar seu ChatGPT.</p>
+        <div class="purchase-price"><strong>${escape(offer.price)}</strong><span>Pagamento único</span></div>
+        <a class="primary purchase-cta" id="checkout" href="${escape(checkoutUrl())}">Quero meu acesso ${icon("arrow")}</a>
+      </section>
+      <div class="result-bottom">
         <p class="disclosure">${escape(offer.disclosure)}</p>
-      </section>
-      <section class="deliverables">
-        <p class="kicker">INCLUSO NO ACESSO</p>
-        <h2>O que você vai receber</h2>
-        <div class="deliverable-grid">${covers}</div>
-        <div class="tutorial-line">${iconTile("play")}<span><strong>+ 3 tutoriais de implementação</strong><small>Ative o Dot, envie os materiais e conecte o Chrome.</small></span></div>
-      </section>
-      <div class="foot result-foot"><button class="back" data-action="back">${icon("left")} Voltar</button><button class="restart" data-action="restart">Refazer diagnóstico</button></div>
+        <div class="foot result-foot"><button class="back" data-action="back">${icon("left")} Voltar</button><button class="restart" data-action="restart">Refazer diagnóstico</button></div>
+      </div>
     </section>`;
   }
+
   function render(focus = false) {
     const step = state.step;
     app.dataset.stage = step === 0 ? "intro" : step <= TOTAL ? "question" : step === DEMO ? "demo" : "result";
