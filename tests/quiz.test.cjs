@@ -13,17 +13,13 @@ function boot(search = "") {
   let handler;
   let playCalls = 0;
   const app = {
-    innerHTML: "",
-    addEventListener(event, callback) {
-      assert.equal(event, "click");
-      handler = callback;
-    },
-    contains() { return true; }
+    innerHTML: "", dataset: {},
+    addEventListener(event, callback) { assert.equal(event, "click"); handler = callback; },
+    contains() { return true; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; }
   };
-  const clip = {
-    muted: false,
-    play() { playCalls++; return Promise.resolve(); }
-  };
+  const clip = { muted:false, play() { playCalls++; return Promise.resolve(); } };
   const context = vm.createContext({
     window: { location: { search }, scrollTo() {} },
     document: {
@@ -33,64 +29,66 @@ function boot(search = "") {
         return null;
       }
     },
+    setTimeout(fn) { fn(); },
     URL, URLSearchParams
   });
   vm.runInContext(dataCode, context);
   vm.runInContext(appCode, context);
-  const button = dataset => handler({ target: { closest() { return { dataset }; } } });
+  const button = dataset => handler({ target: { closest() { return { dataset, querySelector() {return null;} }; } } });
   return {
-    app,
-    clip,
-    getPlayCalls: () => playCalls,
-    config: context.window.QUIZ_CONFIG,
-    start: () => button({ action: "start" }),
-    choose: choice => button({ choice: String(choice) }),
-    back: () => button({ action: "back" }),
-    restart: () => button({ action: "restart" })
+    app, clip, getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
+    start: () => button({action:"start"}),
+    choose: choice => button({choice:String(choice)}),
+    result: () => button({action:"result"}),
+    back: () => button({action:"back"}),
+    restart: () => button({action:"restart"})
   };
 }
 
 for (const [index, key] of ["solo", "begin", "agency"].entries()) {
-  test("fluxo " + key + " com autoplay, preço e UTM", () => {
+  test("fluxo " + key + ": 5 perguntas, vídeo separado, personalização, preço e UTM", () => {
     const quiz = boot("?utm_source=meta&utm_campaign=teste");
     assert.match(quiz.app.innerHTML, /Começar diagnóstico gratuito/);
     quiz.start();
     quiz.choose(index);
     assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].q2.title));
-    quiz.choose(0);
-    quiz.choose(0);
-    quiz.choose(1);
-    assert.match(quiz.app.innerHTML, /autoplay loop muted playsinline/);
+    quiz.choose(1); quiz.choose(0); quiz.choose(1);
+    assert.match(quiz.app.innerHTML, /Pergunta 5 de 5/);
+    assert.doesNotMatch(quiz.app.innerHTML, /<video/);
+    quiz.choose(2);
+    assert.match(quiz.app.innerHTML, /autoplay loop muted playsinline controls/);
     assert.equal(quiz.clip.muted, true);
     assert.equal(quiz.getPlayCalls(), 1);
-    quiz.choose(0);
-    assert.ok(quiz.app.innerHTML.includes(quiz.config.headlines[key]));
+    quiz.result();
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].title));
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].introByRoutine[0]));
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].pain[1].toLocaleLowerCase("pt-BR")));
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.nextSteps[1]));
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.support[2]));
     assert.match(quiz.app.innerHTML, /R\$ 29,90/);
     assert.ok(quiz.app.innerHTML.includes("quiz_" + key));
     assert.match(quiz.app.innerHTML, /utm_source=meta/);
     assert.doesNotMatch(quiz.app.innerHTML, /<video/);
-    quiz.back();
-    assert.match(quiz.app.innerHTML, /question-demo/);
-    quiz.choose(1);
-    quiz.restart();
+    assert.ok(quiz.app.innerHTML.indexOf('id="checkout"') < quiz.app.innerHTML.indexOf("O que você vai receber"));
+    quiz.back(); assert.match(quiz.app.innerHTML, /question-demo/);
+    quiz.back(); assert.match(quiz.app.innerHTML, /Pergunta 5 de 5/);
+    quiz.choose(1); quiz.result(); quiz.restart();
     assert.match(quiz.app.innerHTML, /Começar diagnóstico gratuito/);
   });
 }
 test("mudança de perfil volta à ramificação correta", () => {
-  const quiz = boot();
-  quiz.start();
-  quiz.choose(0);
-  quiz.choose(0);
-  quiz.back();
-  quiz.back();
-  quiz.choose(2);
+  const quiz=boot(); quiz.start(); quiz.choose(0); quiz.choose(0); quiz.back(); quiz.back(); quiz.choose(2);
   assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles.agency.q2.title));
 });
+test("UTM existente e src preservados", () => {
+  const quiz=boot("?utm_source=ig&src=ad01"); quiz.start(); quiz.choose(0); quiz.choose(0); quiz.choose(0); quiz.choose(0); quiz.choose(0); quiz.result();
+  assert.match(quiz.app.innerHTML, /src=ad01/);
+  assert.doesNotMatch(quiz.app.innerHTML, /src=quiz_solo/);
+});
 test("todas as mídias referenciadas existem", () => {
-  const files = fs.readdirSync(path.join(publicDir, "assets"));
-  for (const filename of ["demo.mp4", "demo-poster.webp", "logo-transparente.svg",
-    "hero.webp", "agency.webp", "solo.webp", "begin.webp", "goal.webp",
-    "Capa_Manual_do_Comprador.png", "Capa_Prompt_Inicial.png", "Capa_Base_de_Conhecimento.png", "Capa_Fluxo_de_Etapas.png"]) {
-    assert.ok(files.includes(filename), filename);
+  const files=fs.readdirSync(path.join(publicDir,"assets"));
+  for (const filename of ["demo.mp4","demo-poster.webp","logo-transparente.svg","hero.webp",
+    "Capa_Manual_do_Comprador.png","Capa_Prompt_Inicial.png","Capa_Base_de_Conhecimento.png","Capa_Fluxo_de_Etapas.png"]) {
+    assert.ok(files.includes(filename),filename);
   }
 });

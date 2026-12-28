@@ -1,4 +1,4 @@
-# AI Marketing Assistant — Quiz V3.1
+# AI Marketing Assistant — Quiz V4
 
 Quiz estático e mobile-first, organizado para edição no VS Code e hospedagem como site estático.
 A versão antiga autônoma (V3.html) foi preservada. Não precisa editá-la.
@@ -21,7 +21,7 @@ Também é possível abrir public/index.html diretamente no Chrome para uma pré
 - public/index.html: estrutura inicial da página e carregamento dos arquivos.
 - public/css/styles.css: estilização mobile-first, por seção.
 - public/js/quiz-data.js: perguntas, respostas, texto personalizado, preço e link de checkout editáveis.
-- public/js/app.js: lógica, navegação, vídeo automático, resultados e URL de compra.
+- public/js/app.js: lógica, navegação, feedback de seleção, demonstração em etapa própria e resultado personalizado.
 - public/assets/: imagens WebP, capas originais, SVG e demonstração MP4.
 - scripts/dev-server.cjs: servidor local com suporte a vídeo.
 - tests/quiz.test.cjs: testes automatizados (npm test).

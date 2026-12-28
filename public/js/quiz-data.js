@@ -1,182 +1,229 @@
-/** Conteúdo editável do diagnóstico e da oferta. */
+/** Conteúdo editável: perguntas, recomendações e oferta. */
 window.QUIZ_CONFIG = Object.freeze({
   "checkout": "https://pay.cakto.com.br/zhncjga_1527403",
   "profiles": {
     "solo": {
-      "label": "Mais clareza e autonomia",
-      "title": "Simplifique a criação dos seus anúncios.",
-      "diagnosis": "Você já tomou a iniciativa de anunciar. O próximo passo é reduzir a complexidade da configuração e entender o que realmente importa nos resultados.",
-      "recommend": "Comece com uma campanha simples de acordo com seu objetivo. Informe produto, região e orçamento ao assistente, revise a estrutura recomendada e aprove a publicação apenas quando estiver pronto.",
+      "label": "Mais autonomia",
+      "title": "Anuncie com mais clareza e menos complicação.",
+      "introByRoutine": ["Vá além de impulsionar publicações com orientação da IA.", "Conte com a IA para configurar campanhas com mais clareza.", "Use a IA para interpretar resultados e orientar os próximos ajustes.", "Receba apoio prático para colocar novas campanhas em andamento."],
       "q2": {
-        "title": "O que mais dificulta anunciar por conta própria?",
+        "title": "O que mais complica seus anúncios?",
         "options": [
-          "Não sei qual objetivo de campanha escolher",
-          "Tenho dificuldade com públicos e configurações",
-          "Não consigo entender se meus anúncios dão resultado",
-          "Perco muito tempo criando textos e criativos"
+          "Escolher o objetivo certo",
+          "Configurar público e campanha",
+          "Entender se está dando resultado",
+          "Criar textos e criativos"
+        ],
+        "icons": [
+          "target",
+          "sliders",
+          "chart",
+          "image"
         ]
       },
       "q3": {
-        "title": "O que costuma acontecer quando você tenta anunciar?",
+        "title": "Como você costuma anunciar?",
         "options": [
-          "Uso apenas o botão Impulsionar",
-          "Configuro no gerenciador, mas fico em dúvida",
-          "Anuncio, mas não tenho clareza para otimizar",
-          "Acabo adiando a criação de novas campanhas"
+          "Só uso o botão Impulsionar",
+          "Uso o Gerenciador, mas tenho dúvidas",
+          "Anuncio, mas não sei como melhorar",
+          "Acabo adiando novas campanhas"
+        ],
+        "icons": [
+          "megaphone",
+          "sliders",
+          "chart",
+          "clock"
         ]
-      }
+      },
+      "pain": [
+        "Escolher objetivos de campanha",
+        "Configurar público e campanha",
+        "Interpretar seus resultados",
+        "Criar anúncios com mais agilidade"
+      ]
     },
     "begin": {
       "label": "Começar com orientação",
-      "title": "Dê seus primeiros passos sem virar especialista em tráfego.",
-      "diagnosis": "Ainda não ter experiência com anúncios não precisa impedir você de aprender. Faz sentido começar pequeno, com um objetivo claro e apoio para configurar cada etapa.",
-      "recommend": "Escolha um produto ou serviço, determine a região e um orçamento de teste. O assistente explica os passos e ajuda a preparar sua primeira campanha, com você no controle.",
+      "title": "Crie sua primeira campanha com ajuda da IA.",
+      "introByRoutine": ["Peça orientação à IA em cada etapa da configuração.", "Planeje público e investimento com orientação da IA.", "Crie textos e imagens com apoio do seu assistente.", "Aprenda a interpretar os resultados com explicações simples."],
       "q2": {
-        "title": "O que mais te impede de começar a anunciar?",
+        "title": "O que impede você de anunciar?",
         "options": [
-          "Não sei como funciona o Gerenciador de Anúncios",
-          "Tenho medo de gastar dinheiro sem saber o que estou fazendo",
-          "Não sei qual conteúdo ou imagem usar",
-          "Não tenho tempo para aprender um curso completo"
+          "Não sei usar o Gerenciador de Anúncios",
+          "Tenho medo de gastar errado",
+          "Não sei o que colocar no anúncio",
+          "Não tenho tempo para um curso longo"
+        ],
+        "icons": [
+          "sliders",
+          "wallet",
+          "image",
+          "clock"
         ]
       },
       "q3": {
-        "title": "Qual tipo de apoio faria mais diferença no início?",
+        "title": "Que apoio faria mais diferença?",
         "options": [
-          "Um passo a passo para configurar a campanha",
-          "Orientação sobre orçamento e público",
-          "Ajuda para escrever anúncios e criar imagens",
-          "Entender os resultados sem complicação"
+          "Configurar a campanha passo a passo",
+          "Definir orçamento e público",
+          "Criar textos e imagens",
+          "Entender os resultados"
+        ],
+        "icons": [
+          "list",
+          "target",
+          "image",
+          "chart"
         ]
-      }
+      },
+      "pain": [
+        "Entender o Gerenciador de Anúncios",
+        "Planejar seu investimento com clareza",
+        "Desenvolver textos e imagens",
+        "Aprender de forma prática, sem curso extenso"
+      ]
     },
     "agency": {
-      "label": "Mais controle e independência",
-      "title": "Tenha mais autonomia sobre seus anúncios.",
-      "diagnosis": "Quando uma operação depende de terceiros, até uma campanha simples pode virar um processo demorado. Você pode aprender a acompanhar e executar tarefas de marketing com mais controle.",
-      "recommend": "Use um assistente para preparar novas campanhas, revisar as informações antes de publicar e interpretar indicadores. Ele pode complementar seu trabalho ou o da agência; você continua responsável pelas decisões.",
+      "label": "Mais controle e autonomia",
+      "title": "Tenha mais controle sobre seus anúncios.",
+      "introByRoutine": ["Use a IA para ajudar a preparar novas campanhas.", "Conte com a IA para orientar ajustes de público e orçamento.", "Acompanhe seus números com explicações claras da IA.", "Crie novos textos e ideias com apoio do assistente."],
       "q2": {
-        "title": "O que mais te frustra na relação com agências ou gestores de tráfego?",
+        "title": "O que mais te frustra na gestão dos anúncios?",
         "options": [
-          "Demora para colocar uma campanha no ar",
-          "Não entendo para onde vai o dinheiro investido",
-          "Recebo relatórios, mas não sei se os anúncios ajudam nas vendas",
-          "Tenho dificuldade para acompanhar e pedir ajustes"
+          "Demora para colocar anúncios no ar",
+          "Não saber para onde vai o dinheiro",
+          "Relatórios que não esclarecem resultados",
+          "Dificuldade para conseguir ajustes"
+        ],
+        "icons": [
+          "clock",
+          "wallet",
+          "chart",
+          "sliders"
         ]
       },
       "q3": {
-        "title": "Se você pudesse assumir uma tarefa hoje, qual escolheria?",
+        "title": "Qual tarefa gostaria de assumir?",
         "options": [
-          "Criar uma campanha para divulgar uma promoção",
-          "Ajustar o orçamento ou público com orientação",
-          "Acompanhar os resultados de forma simples",
-          "Criar textos e novas ideias de anúncios"
+          "Anunciar produtos e promoções",
+          "Ajustar orçamento e público",
+          "Acompanhar os resultados",
+          "Criar novos textos e ideias"
+        ],
+        "icons": [
+          "megaphone",
+          "sliders",
+          "chart",
+          "image"
         ]
-      }
+      },
+      "pain": [
+        "Reduzir a dependência para executar campanhas",
+        "Acompanhar para onde vai o investimento",
+        "Entender os indicadores de desempenho",
+        "Ter mais agilidade nos ajustes"
+      ]
     }
   },
   "common": {
     "q1": {
-      "title": "Como você divulga sua empresa hoje?",
-      "sub": "Escolha a situação mais próxima da sua realidade.",
+      "title": "Como você anuncia hoje?",
+      "sub": "Escolha a opção mais próxima da sua realidade.",
       "options": [
         {
           "key": "solo",
           "text": "Faço meus próprios anúncios",
-          "detail": "Impulsiono publicações ou uso o Gerenciador."
+          "detail": "Impulsiono ou uso o Gerenciador.",
+          "icon": "megaphone"
         },
         {
           "key": "begin",
-          "text": "Nunca anunciei ou não sei por onde começar",
-          "detail": "Quero iniciar, mas preciso de orientação."
+          "text": "Ainda não faço anúncios",
+          "detail": "Quero começar, mas tenho dúvidas.",
+          "icon": "spark"
         },
         {
           "key": "agency",
-          "text": "Dependo de agência ou gestor de tráfego",
-          "detail": "Quero ter mais controle e autonomia."
+          "text": "Dependo de agência ou gestor",
+          "detail": "Quero mais autonomia e controle.",
+          "icon": "users"
         }
       ]
     },
     "q4": {
-      "title": "Qual objetivo seria mais importante para seu negócio agora?",
+      "title": "O que seu negócio mais precisa agora?",
       "options": [
-        "Receber mais mensagens no WhatsApp ou Instagram",
-        "Divulgar um produto, serviço ou promoção",
-        "Tornar minha empresa mais conhecida na região",
-        "Entender melhor o retorno dos anúncios"
+        "Receber mais mensagens",
+        "Divulgar um produto ou promoção",
+        "Ser mais conhecido na minha região",
+        "Entender o retorno dos anúncios"
+      ],
+      "icons": [
+        "message",
+        "megaphone",
+        "pin",
+        "chart"
       ]
     },
     "q5": {
-      "title": "Como você gostaria de fazer isso com inteligência artificial?",
+      "title": "Onde a IA deveria te ajudar primeiro?",
       "options": [
-        "Ter orientação e ajuda para configurar a campanha",
-        "Economizar tempo criando anúncios e criativos",
-        "Entender meus resultados antes de tomar decisões",
-        "Ter mais autonomia para executar campanhas simples"
+        "Configurar campanhas",
+        "Criar textos e imagens",
+        "Analisar os resultados",
+        "Executar tarefas com mais autonomia"
+      ],
+      "icons": [
+        "sliders",
+        "image",
+        "chart",
+        "spark"
       ]
     }
   },
   "assets": {
     "hero": "assets/hero.webp",
-    "solo": "assets/solo.webp",
-    "begin": "assets/begin.webp",
-    "agency": "assets/agency.webp",
-    "goal": "assets/goal.webp",
-    "cost": "assets/cost.webp",
-    "creative": "assets/creative.webp"
-  },
-  "context": {
-    "solo": {
-      "title": "Mais controle, menos tentativa e erro",
-      "desc": "Identifique em qual etapa você precisa de apoio."
-    },
-    "begin": {
-      "title": "Começar pode ser mais simples",
-      "desc": "O primeiro passo é entender o que impede você de avançar."
-    },
-    "agency": {
-      "title": "Uma campanha não deveria virar uma novela",
-      "desc": "O que você gostaria de resolver sem esperar um retorno?"
-    }
-  },
-  "headlines": {
-    "solo": "Anuncie com mais clareza e autonomia.",
-    "begin": "Crie sua primeira campanha com orientação.",
-    "agency": "Tenha mais autonomia sobre seus anúncios."
-  },
-  "snippets": {
-    "solo": "Transforme seu ChatGPT em um assistente que ajuda a estruturar suas campanhas e interpretar os resultados.",
-    "begin": "Aprenda a configurar seu ChatGPT para ajudar a criar anúncios no Instagram e no Facebook, mesmo sem experiência em tráfego.",
-    "agency": "Configure seu ChatGPT para ajudar a criar, gerenciar e analisar campanhas sem depender de terceiros para tarefas simples."
+    "demo": "assets/demo.mp4",
+    "poster": "assets/demo-poster.webp"
   },
   "nextSteps": [
     "Preparar uma campanha de mensagens",
-    "Estruturar a divulgação de um produto ou promoção",
+    "Divulgar seu produto ou promoção",
     "Planejar uma campanha de reconhecimento local",
-    "Entender os indicadores dos seus anúncios"
+    "Entender o desempenho dos anúncios"
+  ],
+  "support": [
+    "configuração de campanhas",
+    "criação de anúncios",
+    "análise dos resultados",
+    "execução de tarefas"
   ],
   "offer": {
     "name": "AI Marketing Assistant",
     "price": "R$ 29,90",
-    "title": "Seu assistente de marketing com IA",
-    "description": "Manual, prompt inicial, base de conhecimento e 3 tutoriais de implementação.",
-    "disclosure": "Requer ChatGPT compatível com o Dot e computador com Chrome. Assinatura e mídia à parte. Você aprova as ações.",
+    "description": "Configure seu ChatGPT com conhecimento de marketing e orientação prática.",
+    "disclosure": "Requer ChatGPT compatível com o Dot e computador com Chrome. Assinatura e verba de anúncios à parte. Você aprova as ações.",
     "covers": [
       {
         "src": "assets/Capa_Manual_do_Comprador.png",
-        "alt": "Manual do comprador"
+        "alt": "Manual do comprador",
+        "detail": "Comece com o passo a passo"
       },
       {
         "src": "assets/Capa_Prompt_Inicial.png",
-        "alt": "Prompt inicial"
+        "alt": "Prompt inicial",
+        "detail": "Prepare seu assistente"
       },
       {
         "src": "assets/Capa_Base_de_Conhecimento.png",
-        "alt": "Base de conhecimento"
+        "alt": "Base de conhecimento",
+        "detail": "Marketing e performance"
       },
       {
         "src": "assets/Capa_Fluxo_de_Etapas.png",
-        "alt": "Fluxo de etapas"
+        "alt": "Fluxo de etapas",
+        "detail": "Organize a implementação"
       }
     ]
   }
