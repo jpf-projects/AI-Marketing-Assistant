@@ -125,13 +125,13 @@
       <div class="proof-copy">
         <p class="kicker"><span class="tiny-dot"></span> VEJA NA PRÁTICA</p>
         <h1 tabindex="-1">Você faz o pedido.<br>O assistente ajuda a executar.</h1>
-        <p class="lead">Veja o ChatGPT operando diretamente no Gerenciador de Anúncios, com autorização.</p>
+        <p class="lead">Configure seu ChatGPT para ajudar a operar o Gerenciador de Anúncios, com sua autorização.</p>
         <div class="demo-card">
-          <video id="question-demo" autoplay loop muted playsinline controls preload="metadata" poster="${config.assets.poster}" aria-label="Gravação real do ChatGPT operando o Gerenciador de Anúncios">
+          <video id="question-demo" autoplay loop muted playsinline controls preload="metadata" poster="${config.assets.poster}" aria-label="Vídeo de referência de agentes de IA operando o Gerenciador de Anúncios">
             <source src="${config.assets.demo}" type="video/mp4">
             Seu navegador não suporta vídeo.
           </video>
-          <div class="demo-caption"><span class="live-dot"></span> Demonstração real <span>·</span> 11 s</div>
+          <div class="demo-caption"><span class="live-dot"></span> <span>Referência: outros agentes</span><span style="white-space:nowrap">· 14 s</span></div>
         </div>
         <button class="primary" data-action="result">Ver minha recomendação ${icon("arrow")}</button>
         <div class="foot"><button class="back" data-action="back">${icon("left")} Voltar</button><span class="step-hint">Seu diagnóstico está pronto</span></div>
@@ -182,9 +182,9 @@
     if (option === undefined || state.locked) return;
     state.locked = true;
     const value = step === 1 ? option.key : index;
-    if (step === 1 && state.answers[1] !== value) {
-      delete state.answers[2]; delete state.answers[3]; delete state.answers[4]; delete state.answers[5];
-    }
+    // Ao avançar, a próxima pergunta deve exigir uma nova escolha.
+    // Ao voltar, a resposta anterior continua visível para revisão.
+    for (let later = step + 1; later <= TOTAL; later++) delete state.answers[later];
     state.answers[step] = value;
     app.querySelectorAll(".choice").forEach(choice=>choice.setAttribute("aria-pressed",String(choice===button)));
     const feedback = button.querySelector(".choice-arrow");
@@ -210,7 +210,7 @@
       answer(Number(button.dataset.choice),button); return;
     }
     switch(button.dataset.action) {
-      case "start": state.step=1; break;
+      case "start": state.step=1; state.answers={}; break;
       case "result": state.step=RESULT; break;
       case "back": state.step=Math.max(0,state.step-1); break;
       case "restart": state.step=0;state.answers={};break;

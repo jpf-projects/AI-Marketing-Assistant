@@ -184,8 +184,8 @@ window.QUIZ_CONFIG = Object.freeze({
   },
   "assets": {
     "hero": "assets/hero.webp",
-    "demo": "assets/demo.mp4",
-    "poster": "assets/demo-poster.webp"
+    "demo": "assets/demo-agentes.mp4",
+    "poster": "assets/demo-agentes-poster.webp"
   },
   "nextSteps": [
     "Preparar uma campanha de mensagens",

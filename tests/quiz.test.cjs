@@ -96,7 +96,7 @@ test("UTM existente e src preservados", () => {
 });
 test("todas as mídias referenciadas existem", () => {
   const files=fs.readdirSync(path.join(publicDir,"assets"));
-  for (const filename of ["demo.mp4","demo-poster.webp","logo-transparente.svg","hero.webp",
+  for (const filename of ["demo-agentes.mp4","demo-agentes-poster.webp","demo.mp4","demo-poster.webp","logo-transparente.svg","hero.webp",
     "Capa_Manual_do_Comprador.png","Capa_Prompt_Inicial.png","Capa_Base_de_Conhecimento.png","Capa_Fluxo_de_Etapas.png"]) {
     assert.ok(files.includes(filename),filename);
   }
@@ -116,4 +116,26 @@ test("checkout aquece somente a origem e mantém clique nativo", () => {
   quiz.restorePage();
   assert.equal(quiz.link.busy,false);
   assert.match(quiz.link.innerHTML,/Quero meu acesso/);
+});
+test("nenhuma opção vem selecionada ao avançar ou reiniciar", () => {
+  const quiz=boot();
+  quiz.start();
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+  quiz.choose(1);
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+  quiz.choose(0);
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+  quiz.back();
+  assert.equal((quiz.app.innerHTML.match(/aria-pressed="true"/g)||[]).length,1);
+  quiz.choose(2);
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+  quiz.choose(1); quiz.choose(0); quiz.back(); quiz.back(); quiz.choose(1);
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+  quiz.back(); quiz.back(); quiz.back(); quiz.back(); quiz.start();
+  assert.doesNotMatch(quiz.app.innerHTML,/aria-pressed="true"/);
+});
+test("passar o cursor não imita uma resposta selecionada", () => {
+  const css=fs.readFileSync(path.join(publicDir,"css","styles.css"),"utf8");
+  assert.doesNotMatch(css,/\.choice:hover/);
+  assert.match(css,/\.choice\[aria-pressed="true"\]/);
 });
