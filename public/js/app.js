@@ -5,6 +5,14 @@
   const app = document.getElementById("app");
   const TOTAL = 5, DEMO = TOTAL + 1, RESULT = TOTAL + 2;
   const state = { step: 0, answers: {}, locked: false };
+  let tracked = new Set();
+  const track = (name, params = {}) => window.QuizAnalytics?.track(name, params);
+  function trackOnce(key,name,params) {
+    if (tracked.has(key)) return;
+    tracked.add(key);
+    track(name,params);
+  }
+  const profileParams = () => ({quiz_profile:state.answers[1]});
   const escape = value => String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
@@ -169,7 +177,9 @@
     const step = state.step;
     app.dataset.stage = step === 0 ? "intro" : step <= TOTAL ? "question" : step === DEMO ? "demo" : "result";
     app.innerHTML = step === 0 ? renderIntro() : step <= TOTAL ? renderQuestion(step) : step === DEMO ? renderDemo() : renderResult();
+    if (step >= 1 && step <= TOTAL) trackOnce("step_"+step,"quiz_step_view",{quiz_step:step,...profileParams()});
     if (step === DEMO || step === RESULT) warmCheckoutConnection();
+    if (step === RESULT) trackOnce("result","quiz_result_view",profileParams());
     if (focus) app.querySelector("h1")?.focus({preventScroll:true});
     window.scrollTo({top:0,left:0,behavior:"instant"});
     const clip = document.getElementById("question-demo");
@@ -182,6 +192,20 @@
       };
       clip.addEventListener("play", sync);
       clip.addEventListener("pause", sync);
+      let lastTime = 0;
+      const trackProgress = () => {
+        if (!Number.isFinite(clip.duration) || clip.duration <= 0) return;
+        const now = clip.currentTime;
+        for (const percent of [25,50,75]) {
+          if (now >= clip.duration * percent / 100) trackOnce("video_"+percent,"demo_video_progress",{video_percent:percent,...profileParams()});
+        }
+        if (clip.ended || (now < lastTime && lastTime >= clip.duration - .55)) {
+          trackOnce("video_100","demo_video_progress",{video_percent:100,...profileParams()});
+        }
+        lastTime = now;
+      };
+      clip.addEventListener("timeupdate", trackProgress);
+      clip.addEventListener("ended", trackProgress);
       sync();
       clip.play().then(sync).catch(sync); // Se o autoplay falhar, o toque inicia o vídeo.
     }
@@ -197,6 +221,8 @@
     // Ao voltar, a resposta anterior continua visível para revisão.
     for (let later = step + 1; later <= TOTAL; later++) delete state.answers[later];
     state.answers[step] = value;
+    track("quiz_answer",{quiz_step:step,quiz_option:index+1,...profileParams()});
+    if (step === TOTAL) trackOnce("complete","quiz_complete",profileParams());
     app.querySelectorAll(".choice").forEach(choice=>choice.setAttribute("aria-pressed",String(choice===button)));
     const feedback = button.querySelector(".choice-arrow");
     if (feedback) feedback.innerHTML = icon("check");
@@ -208,6 +234,7 @@
   app.addEventListener("click",event=>{
     const link = event.target.closest("a#checkout");
     if (link && app.contains(link)) {
+      trackOnce("checkout","checkout_click",profileParams());
       if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         link.classList.add("is-opening");
         link.setAttribute("aria-busy","true");
@@ -221,7 +248,7 @@
       answer(Number(button.dataset.choice),button); return;
     }
     switch(button.dataset.action) {
-      case "start": state.step=1; state.answers={}; break;
+      case "start": state.step=1; state.answers={}; tracked=new Set(); track("quiz_start"); break;
       case "toggle-demo": {
         const clip = document.getElementById("question-demo");
         if (clip) {

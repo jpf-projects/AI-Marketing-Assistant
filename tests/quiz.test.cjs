@@ -11,6 +11,7 @@ const appCode = fs.readFileSync(path.join(publicDir, "js", "app.js"), "utf8");
 
 function boot(search = "") {
   let handler;
+  const events=[];
   let playCalls = 0;
   let preconnect = null;
   let pageShow;
@@ -30,7 +31,7 @@ function boot(search = "") {
   const playback = { paused:true, label:"", classList:{toggle(name,value){playback.paused=value;}}, setAttribute(name,value){if(name==="aria-label") playback.label=value;} };
   const clip = { muted:false, paused:true, addEventListener(name,fn){mediaEvents[name]=fn;}, play() { playCalls++; this.paused=false; mediaEvents.play?.(); return Promise.resolve(); }, pause(){this.paused=true;mediaEvents.pause?.();} };
   const context = vm.createContext({
-    window: { location: { search }, scrollTo() {}, addEventListener(event,fn){if(event==="pageshow") pageShow=fn;} },
+    window: { QuizAnalytics:{track(name,params){events.push({name,params});}}, location: { search }, scrollTo() {}, addEventListener(event,fn){if(event==="pageshow") pageShow=fn;} },
     document: {
       createElement(tag){assert.equal(tag,"link");return {remove(){preconnect=null;}};},
       head:{appendChild(node){preconnect=node;}},
@@ -50,7 +51,7 @@ function boot(search = "") {
   vm.runInContext(appCode, context);
   const button = dataset => handler({ target: { closest(selector) { return selector==="button" ? { dataset, querySelector() {return null;} } : null; } } });
   return {
-    app, clip, playback, toggleDemo:()=>button({action:"toggle-demo"}), link, getPreconnect:()=>preconnect, clickCheckout:()=>handler({button:0,target:{closest(selector){return selector==="a#checkout"?link:null;}}}), restorePage:()=>pageShow(), getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
+    app, clip, playback, events, emitMedia:(name)=>mediaEvents[name]?.(), toggleDemo:()=>button({action:"toggle-demo"}), link, getPreconnect:()=>preconnect, clickCheckout:()=>handler({button:0,target:{closest(selector){return selector==="a#checkout"?link:null;}}}), restorePage:()=>pageShow(), getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
     start: () => button({action:"start"}),
     choose: choice => button({choice:String(choice)}),
     result: () => button({action:"result"}),
@@ -155,4 +156,23 @@ test("vídeo sem barra nativa: toque pausa e retoma", () => {
   quiz.toggleDemo();
   assert.equal(quiz.clip.paused,false);
   assert.equal(quiz.playback.paused,false);
+});
+
+test("funil envia eventos de navegação sem duplicar conclusão, vídeo ou checkout", () => {
+  const q=boot(); q.start(); for(let i=0;i<5;i++)q.choose(0);
+  assert.equal(q.events.filter(x=>x.name==="quiz_start").length,1);
+  assert.equal(q.events.filter(x=>x.name==="quiz_step_view").length,5);
+  assert.equal(q.events.filter(x=>x.name==="quiz_answer").length,5);
+  assert.equal(q.events.filter(x=>x.name==="quiz_complete").length,1);
+  q.clip.duration=14; q.clip.currentTime=3.5; q.emitMedia("timeupdate");
+  q.clip.currentTime=7; q.emitMedia("timeupdate");
+  q.clip.currentTime=10.5; q.emitMedia("timeupdate");
+  q.clip.currentTime=13.8; q.emitMedia("timeupdate");
+  q.clip.currentTime=0.1; q.emitMedia("timeupdate");
+  q.clip.currentTime=8; q.emitMedia("timeupdate");
+  assert.deepEqual(q.events.filter(x=>x.name==="demo_video_progress").map(x=>x.params.video_percent),[25,50,75,100]);
+  q.result(); q.clickCheckout(); q.clickCheckout();
+  assert.equal(q.events.filter(x=>x.name==="quiz_result_view").length,1);
+  assert.equal(q.events.filter(x=>x.name==="checkout_click").length,1);
+  assert.ok(q.events.every(x=>!["purchase","begin_checkout"].includes(x.name)));
 });
