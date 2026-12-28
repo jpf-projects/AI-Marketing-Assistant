@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Quiz: servidor local",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/scripts/dev-server.cjs"
+      ],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": {
+        "owner": "quiz",
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Iniciando servidor local",
+          "endsPattern": "^Quiz disponível em http://127\\.0\\.0\\.1:8080"
+        }
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      }
+    }
+  ]
+}

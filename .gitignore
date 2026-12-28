@@ -1,0 +1,5 @@
+node_modules/
+.vercel/
+*.log
+AI_Marketing_Assistant_Quiz_V3.html
+.vscode/launch.original.json

@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Abrir Quiz no Chrome (localhost)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:8080/",
+      "webRoot": "${workspaceFolder}/public",
+      "preLaunchTask": "Quiz: servidor local"
+    }
+  ]
+}

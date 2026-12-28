@@ -1,0 +1,96 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const publicDir = path.join(__dirname, "..", "public");
+const dataCode = fs.readFileSync(path.join(publicDir, "js", "quiz-data.js"), "utf8");
+const appCode = fs.readFileSync(path.join(publicDir, "js", "app.js"), "utf8");
+
+function boot(search = "") {
+  let handler;
+  let playCalls = 0;
+  const app = {
+    innerHTML: "",
+    addEventListener(event, callback) {
+      assert.equal(event, "click");
+      handler = callback;
+    },
+    contains() { return true; }
+  };
+  const clip = {
+    muted: false,
+    play() { playCalls++; return Promise.resolve(); }
+  };
+  const context = vm.createContext({
+    window: { location: { search }, scrollTo() {} },
+    document: {
+      getElementById(id) {
+        if (id === "app") return app;
+        if (id === "question-demo" && app.innerHTML.includes('id="question-demo"')) return clip;
+        return null;
+      }
+    },
+    URL, URLSearchParams
+  });
+  vm.runInContext(dataCode, context);
+  vm.runInContext(appCode, context);
+  const button = dataset => handler({ target: { closest() { return { dataset }; } } });
+  return {
+    app,
+    clip,
+    getPlayCalls: () => playCalls,
+    config: context.window.QUIZ_CONFIG,
+    start: () => button({ action: "start" }),
+    choose: choice => button({ choice: String(choice) }),
+    back: () => button({ action: "back" }),
+    restart: () => button({ action: "restart" })
+  };
+}
+
+for (const [index, key] of ["solo", "begin", "agency"].entries()) {
+  test("fluxo " + key + " com autoplay, preço e UTM", () => {
+    const quiz = boot("?utm_source=meta&utm_campaign=teste");
+    assert.match(quiz.app.innerHTML, /Começar diagnóstico gratuito/);
+    quiz.start();
+    quiz.choose(index);
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles[key].q2.title));
+    quiz.choose(0);
+    quiz.choose(0);
+    quiz.choose(1);
+    assert.match(quiz.app.innerHTML, /autoplay loop muted playsinline/);
+    assert.equal(quiz.clip.muted, true);
+    assert.equal(quiz.getPlayCalls(), 1);
+    quiz.choose(0);
+    assert.ok(quiz.app.innerHTML.includes(quiz.config.headlines[key]));
+    assert.match(quiz.app.innerHTML, /R\$ 29,90/);
+    assert.ok(quiz.app.innerHTML.includes("quiz_" + key));
+    assert.match(quiz.app.innerHTML, /utm_source=meta/);
+    assert.doesNotMatch(quiz.app.innerHTML, /<video/);
+    quiz.back();
+    assert.match(quiz.app.innerHTML, /question-demo/);
+    quiz.choose(1);
+    quiz.restart();
+    assert.match(quiz.app.innerHTML, /Começar diagnóstico gratuito/);
+  });
+}
+test("mudança de perfil volta à ramificação correta", () => {
+  const quiz = boot();
+  quiz.start();
+  quiz.choose(0);
+  quiz.choose(0);
+  quiz.back();
+  quiz.back();
+  quiz.choose(2);
+  assert.ok(quiz.app.innerHTML.includes(quiz.config.profiles.agency.q2.title));
+});
+test("todas as mídias referenciadas existem", () => {
+  const files = fs.readdirSync(path.join(publicDir, "assets"));
+  for (const filename of ["demo.mp4", "demo-poster.webp", "logo-transparente.svg",
+    "hero.webp", "agency.webp", "solo.webp", "begin.webp", "goal.webp",
+    "Capa_Manual_do_Comprador.png", "Capa_Prompt_Inicial.png", "Capa_Base_de_Conhecimento.png", "Capa_Fluxo_de_Etapas.png"]) {
+    assert.ok(files.includes(filename), filename);
+  }
+});
