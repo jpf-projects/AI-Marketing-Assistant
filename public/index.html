@@ -10,6 +10,7 @@
   <link rel="icon" href="assets/logo-transparente.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <script defer src="js/quiz-data.js"></script>
+  <script defer src="js/meta-pixel.js"></script>
   <script defer src="js/analytics.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -24,10 +25,10 @@
     <div id="app"></div>
     <noscript>Ative o JavaScript para responder ao diagnóstico.</noscript>
   </main>
-  <aside class="analytics-consent" id="analytics-consent" aria-label="Preferências de análise" hidden>
-    <p>Usamos o Google Analytics, com sua autorização, para melhorar o diagnóstico. <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener noreferrer">Privacidade</a>.</p>
-    <div class="analytics-actions"><button id="analytics-reject" type="button">Recusar</button><button id="analytics-accept" type="button">Aceitar</button></div>
+  <aside class="analytics-consent" id="analytics-consent" aria-label="Preferências de privacidade" hidden>
+    <p>Com sua autorização, usamos o <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener noreferrer">Google Analytics</a> para melhorar o diagnóstico e o <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">Pixel da Meta</a> para medir anúncios. Você pode recusar ou aceitar apenas análise.</p>
+    <div class="analytics-actions"><button id="analytics-reject" type="button">Recusar</button><button id="analytics-accept" type="button">Só análise</button><button id="marketing-accept" type="button">Aceitar todos</button></div>
   </aside>
-  <footer class="analytics-footer"><button id="analytics-preferences" type="button" hidden>Preferências de análise</button></footer>
+  <footer class="analytics-footer"><button id="analytics-preferences" type="button" hidden>Preferências de privacidade</button></footer>
 </body>
 </html>

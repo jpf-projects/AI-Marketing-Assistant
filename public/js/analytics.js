@@ -1,13 +1,16 @@
-/* GA4: medição opcional, sem dados de identificação e sem eventos de compra. */
+/* Preferências de privacidade e GA4: análise e marketing são escolhas distintas. */
 (function analyticsImplementation() {
   "use strict";
   const id = "G-DJ7JWWP88E";
   const key = "ama_analytics_consent_v1";
+  const marketingKey = "ama_marketing_consent_v1";
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const banner = document.getElementById("analytics-consent");
   const preferences = document.getElementById("analytics-preferences");
-  let choice = "", initialized = false, pageSent = false;
-  try { choice = localStorage.getItem(key) || ""; } catch {}
+  let choice = "", marketingChoice = "", initialized = false, pageSent = false;
+  try { choice = localStorage.getItem(key) || ""; marketingChoice = localStorage.getItem(marketingKey) || ""; } catch {}
+  // A recusa antiga continua sendo respeitada. Um aceite apenas de análise nunca autoriza Meta.
+  if (choice === "denied" && !marketingChoice) marketingChoice = "denied";
   const validProfiles = new Set(["solo", "begin", "agency"]);
   const events = {
     quiz_start: [], quiz_step_view: ["quiz_step", "quiz_profile"],
@@ -49,9 +52,11 @@
       pageSent = true;
     }
   }
-  function setChoice(next) {
+  function setChoice(next, marketing) {
     choice = next;
-    try { localStorage.setItem(key,next); } catch {}
+    marketingChoice = marketing;
+    try { localStorage.setItem(key,next); localStorage.setItem(marketingKey,marketing); } catch {}
+    window.QuizMeta?.setConsent(marketing === "granted");
     if (next === "granted") initialize();
     else if (initialized) {
       window.gtag("consent","update",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
@@ -62,6 +67,7 @@
   }
   window.QuizAnalytics = Object.freeze({
     track(name, values = {}) {
+      window.QuizMeta?.track(name);
       if (choice !== "granted" || !initialized || !Object.hasOwn(events,name)) return;
       const params = {send_to:id};
       for (const field of events[name]) {
@@ -75,9 +81,11 @@
     }
   });
   if (choice === "granted") initialize();
-  if (choice === "granted" || choice === "denied") preferences.hidden = false;
+  if (marketingChoice === "granted") window.QuizMeta?.setConsent(true);
+  if (["granted","denied"].includes(choice) && ["granted","denied"].includes(marketingChoice)) preferences.hidden = false;
   else banner.hidden = false;
-  document.getElementById("analytics-accept").addEventListener("click",()=>setChoice("granted"));
-  document.getElementById("analytics-reject").addEventListener("click",()=>setChoice("denied"));
+  document.getElementById("analytics-accept").addEventListener("click",()=>setChoice("granted","denied"));
+  document.getElementById("marketing-accept").addEventListener("click",()=>setChoice("granted","granted"));
+  document.getElementById("analytics-reject").addEventListener("click",()=>setChoice("denied","denied"));
   preferences.addEventListener("click",()=>{banner.hidden = !banner.hidden;});
 })();
