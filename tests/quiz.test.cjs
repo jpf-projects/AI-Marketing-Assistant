@@ -12,6 +12,13 @@ const appCode = fs.readFileSync(path.join(publicDir, "js", "app.js"), "utf8");
 function boot(search = "") {
   let handler;
   let playCalls = 0;
+  let preconnect = null;
+  let pageShow;
+  const link = { innerHTML: "", busy: false, opening: false,
+    classList: {add() {link.opening=true;}, remove() {link.opening=false;}, contains() {return link.opening;}},
+    setAttribute(name,value) {if(name==="aria-busy") link.busy=value==="true";},
+    removeAttribute(name) {if(name==="aria-busy") link.busy=false;}
+  };
   const app = {
     innerHTML: "", dataset: {},
     addEventListener(event, callback) { assert.equal(event, "click"); handler = callback; },
@@ -21,10 +28,14 @@ function boot(search = "") {
   };
   const clip = { muted:false, play() { playCalls++; return Promise.resolve(); } };
   const context = vm.createContext({
-    window: { location: { search }, scrollTo() {} },
+    window: { location: { search }, scrollTo() {}, addEventListener(event,fn){if(event==="pageshow") pageShow=fn;} },
     document: {
+      createElement(tag){assert.equal(tag,"link");return {remove(){preconnect=null;}};},
+      head:{appendChild(node){preconnect=node;}},
       getElementById(id) {
         if (id === "app") return app;
+        if (id === "checkout-preconnect") return preconnect;
+        if (id === "checkout" && app.innerHTML.includes('id="checkout"')) return link;
         if (id === "question-demo" && app.innerHTML.includes('id="question-demo"')) return clip;
         return null;
       }
@@ -34,9 +45,9 @@ function boot(search = "") {
   });
   vm.runInContext(dataCode, context);
   vm.runInContext(appCode, context);
-  const button = dataset => handler({ target: { closest() { return { dataset, querySelector() {return null;} }; } } });
+  const button = dataset => handler({ target: { closest(selector) { return selector==="button" ? { dataset, querySelector() {return null;} } : null; } } });
   return {
-    app, clip, getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
+    app, clip, link, getPreconnect:()=>preconnect, clickCheckout:()=>handler({button:0,target:{closest(selector){return selector==="a#checkout"?link:null;}}}), restorePage:()=>pageShow(), getPlayCalls: () => playCalls, config: context.window.QUIZ_CONFIG,
     start: () => button({action:"start"}),
     choose: choice => button({choice:String(choice)}),
     result: () => button({action:"result"}),
@@ -89,4 +100,20 @@ test("todas as mídias referenciadas existem", () => {
     "Capa_Manual_do_Comprador.png","Capa_Prompt_Inicial.png","Capa_Base_de_Conhecimento.png","Capa_Fluxo_de_Etapas.png"]) {
     assert.ok(files.includes(filename),filename);
   }
+});
+
+test("checkout aquece somente a origem e mantém clique nativo", () => {
+  const quiz=boot("?utm_source=meta"); quiz.start(); quiz.choose(0); quiz.choose(0); quiz.choose(0); quiz.choose(0);
+  assert.equal(quiz.getPreconnect(),null);
+  quiz.choose(0);
+  assert.equal(quiz.getPreconnect().rel,"preconnect");
+  assert.equal(quiz.getPreconnect().href,"https://pay.cakto.com.br");
+  quiz.result();
+  assert.match(quiz.app.innerHTML,/href="https:\/\/pay\.cakto\.com\.br\/zhncjga_1527403/);
+  quiz.clickCheckout();
+  assert.equal(quiz.link.busy,true);
+  assert.match(quiz.link.innerHTML,/Abrindo checkout/);
+  quiz.restorePage();
+  assert.equal(quiz.link.busy,false);
+  assert.match(quiz.link.innerHTML,/Quero meu acesso/);
 });

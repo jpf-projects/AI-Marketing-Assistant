@@ -43,6 +43,25 @@
     if (!url.searchParams.has("src")) url.searchParams.set("src", "quiz_" + state.answers[1]);
     return url.href;
   }
+  // Prepara apenas DNS/TCP/TLS do domínio. Não busca a página do checkout,
+  // não antecipa pixels e não simula InitiateCheckout.
+  function warmCheckoutConnection() {
+    const origin = new URL(config.checkout).origin;
+    const previous = document.getElementById("checkout-preconnect");
+    if (previous) previous.remove();
+    const link = document.createElement("link");
+    link.id = "checkout-preconnect";
+    link.rel = "preconnect";
+    link.href = origin;
+    document.head.appendChild(link);
+  }
+  function resetCheckoutFeedback() {
+    const link = document.getElementById("checkout");
+    if (!link || !link.classList.contains("is-opening")) return;
+    link.classList.remove("is-opening");
+    link.removeAttribute("aria-busy");
+    link.innerHTML = `Quero meu acesso ${icon("arrow")}`;
+  }
   function getQuestion(step) {
     if (step === 1) return config.common.q1;
     const profile = config.profiles[state.answers[1]];
@@ -147,6 +166,7 @@
     const step = state.step;
     app.dataset.stage = step === 0 ? "intro" : step <= TOTAL ? "question" : step === DEMO ? "demo" : "result";
     app.innerHTML = step === 0 ? renderIntro() : step <= TOTAL ? renderQuestion(step) : step === DEMO ? renderDemo() : renderResult();
+    if (step === DEMO || step === RESULT) warmCheckoutConnection();
     if (focus) app.querySelector("h1")?.focus({preventScroll:true});
     window.scrollTo({top:0,left:0,behavior:"instant"});
     const clip = document.getElementById("question-demo");
@@ -171,7 +191,19 @@
     if (feedback) feedback.innerHTML = icon("check");
     setTimeout(()=>{state.step++; render(true);},140);
   }
+  // Link nativo: nenhuma chamada HTTP ou espera de JavaScript antes da navegação.
+  // O estado apenas confirma o clique; não impede abrir em outra aba.
+  window.addEventListener("pageshow", resetCheckoutFeedback);
   app.addEventListener("click",event=>{
+    const link = event.target.closest("a#checkout");
+    if (link && app.contains(link)) {
+      if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        link.classList.add("is-opening");
+        link.setAttribute("aria-busy","true");
+        link.innerHTML = 'Abrindo checkout… <span class="checkout-spinner" aria-hidden="true"></span>';
+      }
+      return;
+    }
     const button=event.target.closest("button");
     if (!button || !app.contains(button) || state.locked) return;
     if (button.dataset.choice !== undefined && state.step>=1 && state.step<=TOTAL) {

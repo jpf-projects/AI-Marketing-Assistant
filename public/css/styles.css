@@ -114,6 +114,9 @@ p {font-size:15px;line-height:1.48}
 .purchase-price span {font-size:12px;color:#d0e7da;line-height:1.35}
 .purchase-cta {background:#c3f2d9;color:#09291c;box-shadow:none;font-size:16px;min-height:55px}
 .purchase-cta:hover {background:#a4e5c3}
+.purchase-cta.is-opening {background:#b2e6ca}
+.checkout-spinner {width:17px;height:17px;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:checkout-spin .7s linear infinite}
+@keyframes checkout-spin {to{transform:rotate(360deg)}}
 .result-bottom {padding:0 8px}
 .disclosure {color:var(--muted);font-size:12px;line-height:1.45;margin:0}
 .result-foot {margin:10px 0 0;border-top:1px solid var(--border);padding-top:5px}
